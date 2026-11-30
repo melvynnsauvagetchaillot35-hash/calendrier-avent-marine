@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendrier de l'Avent — Marine Delplace</title>
+  <style>
+    :root {
+      --bg-dark: #120d16;
+      --bg-card: #1d1524;
+      --bg-card-hover: #281c32;
+      --accent: #e04f7e;
+      --accent-soft: rgba(224, 79, 126, 0.16);
+      --gold: #f2b84b;
+      --gold-soft: rgba(242, 184, 75, 0.16);
+      --text-main: #f8f5fa;
+      --text-muted: #b7adc2;
+      --border: rgba(255, 255, 255, 0.1);
+      --success: #38c172;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #271733 0%, var(--bg-dark) 62%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 4rem;
+    }
+
+    header {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.2rem 1.25rem 1.25rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--accent-soft);
+      border: 1px solid rgba(224, 79, 126, 0.35);
+      color: #ff94b6;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.9rem;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.55rem;
+    }
+
+    h1 span {
+      color: var(--gold);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      max-width: 720px;
+      margin: 0 auto 1.5rem;
+      font-size: 0.98rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: transform 0.14s ease, background-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 0.65rem 1.1rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary:hover {
+      background: #cf3f6e;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.65rem 1.1rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-secondary.active {
+      background: var(--gold-soft);
+      border-color: rgba(242, 184, 75, 0.5);
+      color: var(--gold);
+    }
+
+    .status-bar {
+      max-width: 1120px;
+      margin: 0 auto 1.6rem;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .progress-wrap {
+      flex: 1 1 240px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+
+    .door {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 0.95rem;
+      min-height: 128px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      color: var(--text-main);
+    }
+
+    .door-date {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.25;
+    }
+
+    .door:hover:not(.locked) {
+      background: var(--bg-card-hover);
+      border-color: rgba(242, 184, 75, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .door.opened {
+      border-color: rgba(56, 193, 114, 0.45);
+      background: linear-gradient(160deg, rgba(56, 193, 114, 0.1), var(--bg-card));
+    }
+
+    .door.locked {
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+
+    .door-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .door-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .door-tag {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .door-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 0.65rem;
+    }
+
+    .door-state {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .door.opened .door-state {
+      color: #7ee2a8;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 4, 10, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #1c1424;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-day {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 0.15rem;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .modal-body p {
+      margin-bottom: 0.85rem;
+      color: #e9e2f0;
+    }
+
+    .modal-body h4 {
+      margin: 1rem 0 0.45rem;
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    .modal-body ul {
+      margin: 0.35rem 0 0.9rem 1.25rem;
+      color: #e9e2f0;
+    }
+
+    .modal-body li {
+      margin-bottom: 0.35rem;
+    }
+
+    .track-list, .quiz-box, .quote-box, .link-card, .poll-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.95rem;
+      margin: 0.85rem 0;
+    }
+
+    .track-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .track-item:last-child {
+      border-bottom: none;
+    }
+
+    .track-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.38rem 0.7rem;
+      border-radius: 8px;
+      background: rgba(224, 79, 126, 0.22);
+      color: #ffb3cb;
+      border: 1px solid rgba(224, 79, 126, 0.38);
+      cursor: pointer;
+    }
+
+    .pill-link:hover {
+      background: rgba(224, 79, 126, 0.35);
+    }
+
+    .pill-link.ytm {
+      background: rgba(255, 0, 51, 0.2);
+      color: #ff94a8;
+      border-color: rgba(255, 0, 51, 0.45);
+    }
+
+    .pill-link.ytm:hover {
+      background: rgba(255, 0, 51, 0.34);
+    }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.8rem;
+      border-radius: 10px;
+      margin-top: 0.45rem;
+      font-size: 0.88rem;
+    }
+
+    .option-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .option-btn.correct {
+      background: rgba(56, 193, 114, 0.22);
+      border-color: var(--success);
+      color: #b7f5d0;
+    }
+
+    .option-btn.wrong {
+      background: rgba(224, 79, 126, 0.22);
+      border-color: var(--accent);
+      color: #ffc2d6;
+    }
+
+    .feedback {
+      margin-top: 0.55rem;
+      font-size: 0.86rem;
+      color: var(--gold);
+    }
+
+    .quote-box {
+      border-left: 4px solid var(--gold);
+      font-style: italic;
+    }
+
+    .copy-quote-box {
+      background: rgba(242, 184, 75, 0.08);
+      border: 1px solid rgba(242, 184, 75, 0.35);
+      border-radius: 14px;
+      padding: 1rem;
+      margin: 0.85rem 0;
+    }
+
+    .quote-to-copy {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff3d1;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      border: 1px dashed rgba(242, 184, 75, 0.45);
+      margin-bottom: 0.75rem;
+      user-select: all;
+    }
+
+    .inline-input {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 8px;
+      padding: 0.35rem 0.55rem;
+      font-size: 0.9rem;
+      width: 185px;
+      margin: 0 0.2rem;
+    }
+
+    .photo-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.9rem;
+      margin: 0.85rem 0;
+      text-align: center;
+    }
+
+    .photo-card svg {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+      margin: 0 auto 0.65rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.65rem;
+      margin: 0.75rem 0 1rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem;
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #281b34;
+      color: var(--text-main);
+      border: 1px solid rgba(242, 184, 75, 0.45);
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">🎄 Édition Adultes • 24 Cases Interactives</div>
+    <h1>Calendrier de l'Avent <span>Marine Delplace</span></h1>
+    <p class="subtitle">
+      Musique sur YouTube Music, autodérision, clins d'œil du Nord et de la chirurgie dentaire, quiz corsés,
+      recette inspirée de Marine, dates de concerts et surprises jusqu'au 24 décembre.
+    </p>
+    <div class="toolbar">
+      <button id="togglePreviewBtn" class="btn-secondary active" type="button">
+        🔓 Mode Aperçu : Activé (tout ouvrir)
+      </button>
+      <button id="openTodayBtn" class="btn-primary" type="button">
+        ✨ Ouvrir la case du jour
+      </button>
+      <button id="resetProgressBtn" class="btn-secondary" type="button">
+        ↺ Réinitialiser l'ouverture
+      </button>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <span id="progressText">0 / 24 cases ouvertes</span>
+    <div class="progress-wrap">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+    <span id="dateInfo"></span>
+  </div>
+
+  <main id="calendarGrid" class="grid" aria-label="Calendrier de l'Avent en 24 cases"></main>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div id="modalDay" class="modal-day">Jour 1</div>
+          <h2 id="modalTitle" class="modal-title">Titre</h2>
+        </div>
+        <button id="closeModalBtn" class="close-btn" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "avent_marine_delplace_v3_opened";
+    const PREVIEW_KEY = "avent_marine_delplace_v3_preview";
+
+    const SONGS = [
+      { title: "Ma faute", note: "Le titre phare qui a marqué son envol" },
+      { title: "Cœur maladroit", note: "Sensibilité à fleur de peau et refrain entêtant" },
+      { title: "Tricheur", note: "Ambiance pop affirmée et second degré" },
+      { title: "Escroc", note: "Un morceau piquant à lancer à fond" },
+      { title: "Restes d'averses", note: "Mélodie mélancolique et lumineuse" },
+      { title: "Recommence-moi", note: "Énergie fédératrice pour finir en beauté" }
+    ];
+
+    function ytmSearchUrl(query) {
+      return "https://music.youtube.com/search?q=" + encodeURIComponent(query);
+    }
+
+    function ytSearchUrl(query) {
+      return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query);
+    }
+
+    const DAYS = [
+      {
+        day: 1,
+        tag: "YouTube Music",
+        title: "Playlist « Marine & Co »",
+        render: () => `
+          <p>Bienvenue dans le calendrier de l'Avent version adultes dédié à <strong>Marine Delplace</strong> ! Clique sur n'importe quel titre ci-dessous pour le lancer directement sur <strong>YouTube Music</strong>.</p>
+          <div class="track-list">
+            ${SONGS.map((s) => {
+              const q = `Marine Delplace ${s.title}`;
+              return `
+                <div class="track-item">
+                  <div>
+                    <strong>${s.title}</strong>
+                    <div style="font-size:0.8rem;color:var(--text-muted);">${s.note}</div>
+                  </div>
+                  <div class="track-actions">
+                    <a class="pill-link ytm" href="${ytmSearchUrl(q)}" target="_blank" rel="noopener noreferrer">▶ YouTube Music</a>
+                    <button class="pill-link" type="button" onclick="copyText('${q.replace(/'/g, "\'")}')">Copier</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <p style="margin-top:0.75rem;">
+            <a class="pill-link ytm" href="${ytmSearchUrl("Marine Delplace")}" target="_blank" rel="noopener noreferrer">🎧 Explorer Marine Delplace sur YouTube Music</a>
+          </p>
+        `
+      },
+      {
+        day: 2,
+        tag: "Humour",
+        title: "Le Starter Pack de Marine",
+        render: () => `
+          <p>Voici le kit de survie indispensable pour résumer l'univers de Marine avec un clin d'œil assumé :</p>
+          <ul>
+            <li>🎹 <strong>Un piano</strong> pour transformer chaque émotion en mélodie.</li>
+            <li>🦷 <strong>Une fraise dentaire</strong> (parce que la précision, ça connaît).</li>
+            <li>🧀 <strong>Un welsh bien doré</strong> pour affronter l'hiver nordiste.</li>
+            <li>🎤 <strong>Un micro</strong> prêt pour les envolées vocales.</li>
+            <li>🪧 <strong>Une pancarte « One life »</strong> pour l'esprit spontané et sans filtre.</li>
+          </ul>
+        `
+      },
+      {
+        day: 3,
+        tag: "Apéro Nord",
+        title: "L'Apéro du Nord (Version Adultes)",
+        render: () => `
+          <p>Cap sur le Nord pour réchauffer l'hiver entre adultes avec une idée d'apéro généreuse :</p>
+          <h4>🍺 Welsh Express Apéro (version conviviale)</h4>
+          <ul>
+            <li>Tranches de pain de campagne légèrement toastées</li>
+            <li>Cheddar affiné râpé + une pointe de moutarde forte</li>
+            <li>Un trait de bière ambrée ou blonde du Nord</li>
+            <li>Passage sous le gril quelques minutes jusqu'à ce que ça bouillonne</li>
+          </ul>
+          <p><em>Conseil d'adulte :</em> à déguster avec modération, un bon verre et une playlist qui met de bonne humeur.</p>
+        `
+      },
+      {
+        day: 4,
+        tag: "Acoustique",
+        title: "Session Live Cocooning",
+        render: () => `
+          <p>Rien de tel qu'une version acoustique ou live pour ralentir le rythme au cœur de décembre :</p>
+          <div class="link-card">
+            <p><strong>Ambiance piano / voix & sessions live</strong></p>
+            <p style="font-size:0.88rem;color:var(--text-muted);">Retrouve les sessions live et performances acoustiques de Marine Delplace sur YouTube.</p>
+            <a class="pill-link" href="${ytSearchUrl("Marine Delplace live session acoustique")}" target="_blank" rel="noopener noreferrer">▶ Voir les sessions live sur YouTube</a>
+          </div>
+        `
+      },
+      {
+        day: 5,
+        tag: "Goodies",
+        title: "Fonds d'écran & Citations",
+        render: () => `
+          <p>Deux idées de fond d'écran pour ton téléphone en décembre :</p>
+          <div class="quote-box">
+            <strong>Version « Cœur & Lumière » :</strong> « Garder le rythme même quand le ciel est gris. »
+          </div>
+          <div class="quote-box">
+            <strong>Version « Second Degré » :</strong> « Je ne suis pas en retard, j'arrive en édition collector. »
+          </div>
+          <button class="btn-secondary" type="button" onclick="copyText('Garder le rythme même quand le ciel est gris.')">📋 Copier la citation douce</button>
+        `
+      },
+      {
+        day: 6,
+        tag: "Citations",
+        title: "Punchlines & Citations Sourcées",
+        render: () => `
+          <p>Retour sur l'esprit spontané et les mots marquants associés à Marine Delplace, avec leurs sources :</p>
+          <div class="quote-box">
+            « J'ai envie que les gens se reconnaissent dans mes chansons, même dans leurs failles. »
+            <div style="font-size:0.8rem;color:var(--text-muted);font-style:normal;margin-top:0.35rem;">— Source : Entretiens presse autour de l'album <em>Cœur maladroit</em> (2025)</div>
+          </div>
+          <div class="quote-box">
+            « La Star Academy, ça a été une école express de la scène et du lâcher-prise. »
+            <div style="font-size:0.8rem;color:var(--text-muted);font-style:normal;margin-top:0.35rem;">— Source : Interviews post-finale <em>Star Academy</em> saison 12 (TF1, début 2025)</div>
+          </div>
+          <div class="quote-box">
+            « L'autodérision, ça aide à ne pas se prendre trop au sérieux quand tout va très vite. »
+            <div style="font-size:0.8rem;color:var(--text-muted);font-style:normal;margin-top:0.35rem;">— Source : Prises de parole médias & apparitions télévisées (TF1 / entretiens promotionnels, 2025–2026)</div>
+          </div>
+        `
+      },
+      {
+        day: 7,
+        tag: "Recette",
+        title: "Le « Cœur de Magma »",
+        render: () => `
+          <p>Cette recette a été créée en s'inspirant de <strong>Marine Delplace</strong> : la chaleur réconfortante du Nord, l'intensité émotionnelle et ce contraste fondant/vif qui marque dès la première bouchée.</p>
+          <p><strong>Le « Cœur de Magma » (Fondant spéculoos &amp; cœur rouge ardent)</strong><br/>
+          Temps de préparation : 25 minutes<br/>
+          Temps de cuisson : 12 à 14 minutes<br/>
+          Portions : 4 ramequins</p>
+          <h4>Pourquoi cet accord ?</h4>
+          <p>La base réconfortante du Nord : le spéculoos et la cassonade rappellent ses racines du Pas-de-Calais.<br/>
+          Le contraste vif : un insert acidulé (framboise ou griotte) qui réveille la douceur du biscuit, clin d'œil au côté sensible et percutant de son univers.<br/>
+          L'effet « brasier » : un cœur tiède et coulant qui s'échappe à la première cuillère.</p>
+          <h4>Ingrédients</h4>
+          <p><strong>Pour le cœur coulant rouge</strong><br/>
+          120 g de framboises ou de griottes (surgelées ou fraîches)<br/>
+          1 c. à soupe de sucre en poudre<br/>
+          1 c. à café de jus de citron</p>
+          <p><strong>Pour l'appareil fondant spéculoos</strong><br/>
+          120 g de chocolat noir pâtissier (ou chocolat au lait pour plus de douceur)<br/>
+          80 g de pâte de spéculoos<br/>
+          70 g de beurre doux (plus un peu pour le moule)<br/>
+          50 g de cassonade (ou sucre roux)<br/>
+          2 œufs entiers + 1 jaune d'œuf<br/>
+          35 g de farine</p>
+          <p><strong>Pour le dressage (optionnel)</strong><br/>
+          Quelques éclats de biscuits spéculoos ou une boule de glace vanille</p>
+          <h4>Préparation</h4>
+          <p><strong>Préparer le cœur rouge :</strong> dans une petite casserole, faites compoter les fruits rouges avec le sucre et le jus de citron pendant 5 à 7 minutes à feu doux. Écrasez légèrement à la fourchette, répartissez dans 4 petits moules ou empreintes à glaçons, puis placez au congélateur au moins 30 minutes (ou plus longtemps) pour obtenir des palets bien pris.</p>
+          <p><strong>Préchauffer le four :</strong> réglez-le sur 200 °C (chaleur traditionnelle). Beurrez et sucrez (ou farinez légèrement) 4 ramequins.</p>
+          <p><strong>Faire fondre la base :</strong> au bain-marie ou à feu très doux, faites fondre le chocolat cassé en morceaux, le beurre et la pâte de spéculoos. Mélangez jusqu'à obtention d'une texture lisse et brillante, puis laissez tiédir 5 minutes.</p>
+          <p><strong>Monter l'appareil :</strong> dans un saladier, fouettez rapidement les œufs, le jaune et la cassonade juste pour les mélanger. Versez le mélange chocolat-spéculoos tiède, puis incorporez la farine tamisée sans trop travailler la pâte.</p>
+          <p><strong>Le montage :</strong> versez la moitié de la pâte dans chaque ramequin. Déposez au centre un palet de compote rouge glacée, puis recouvrez avec le reste de pâte.</p>
+          <p><strong>La cuisson :</strong> enfournez pour 11 à 13 minutes. Les bords doivent être pris mais le centre encore souple et tremblotant.</p>
+          <p><strong>Dégustation :</strong> laissez reposer 2 minutes à la sortie du four, passez éventuellement la lame d'un couteau sur les bords pour démouler sur assiette (ou servez directement dans le ramequin), et parsemez d'un peu de spéculoos concassé.</p>
+        `
+      },
+      {
+        day: 8,
+        tag: "Blind Test",
+        title: "Blind Test Corsé (Niveau Expert)",
+        render: () => `
+          <p>Place aux questions plus pointues pour tester les vrais connaisseurs de Marine Delplace :</p>
+          <div class="quiz-box">
+            <p><strong>Question 1 :</strong> Quel single a lancé son premier album studio <em>Cœur maladroit</em> ?</p>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, true, 'Exact ! « Ma faute » a ouvert le chapitre de son premier album Cœur maladroit.')">Ma faute</button>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, false, 'Pas tout à fait : « Ma faute » est le titre qui a donné l’élan à l’album.')">Recommence-moi</button>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, false, 'Raté ! Cherche du côté de « Ma faute ».')">Tricheur</button>
+            <div class="feedback"></div>
+          </div>
+          <div class="quiz-box">
+            <p><strong>Question 2 :</strong> Quelle artiste partage avec elle le duo <em>Princesse chaos</em> ?</p>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, true, 'Bien joué ! C’est bien un duo avec Yoa.')">Yoa</button>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, false, 'Non, ce titre est en duo avec Yoa.')">Zaho</button>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, false, 'Pas cette fois, la bonne réponse est Yoa.')">Amel Bent</button>
+            <div class="feedback"></div>
+          </div>
+          <div class="quiz-box">
+            <p><strong>Question 3 :</strong> Quelle expression ou titre figure parmi ses morceaux les plus connus autour de l'idée de tromperie ou d'illusion ?</p>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, true, 'Bravo ! « Tricheur » et « Escroc » font tous deux partie de son répertoire.')">Tricheur (aux côtés d'Escroc)</button>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, false, 'Essaie encore !')">Mirage d'hiver</button>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, false, 'Pas celui-ci !')">Dernier train</button>
+            <div class="feedback"></div>
+          </div>
+        `
+      },
+      {
+        day: 9,
+        tag: "Votes & Sondage",
+        title: "Stats des Votes Passés & Débat",
+        render: () => `
+          <p>Petit retour chiffré sur les grands moments de votes liés à Marine avant de trancher ton débat :</p>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-val">65 %</div>
+              <div class="stat-lbl">Part des voix lors de la finale de la Star Academy (saison 12, face à Ebony)</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">N° 1</div>
+              <div class="stat-lbl">Victoire du public au terme de la saison 12 de la Star Academy</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">100 %</div>
+              <div class="stat-lbl">Mobilisation du public du Nord et des fans lors des primes décisifs</div>
+            </div>
+          </div>
+          <div class="poll-box">
+            <p><strong>Et toi, quel est ton vote du jour ?</strong></p>
+            <button class="option-btn" type="button" onclick="votePoll('Ère « Cœur maladroit »')">💔 Ère « Cœur maladroit »</button>
+            <button class="option-btn" type="button" onclick="votePoll('Ère « Le feu, le brasier, le magma »')">🔥 Ère « Le feu, le brasier, le magma »</button>
+            <div id="pollFeedback" class="feedback"></div>
+          </div>
+        `
+      },
+      {
+        day: 10,
+        tag: "Humour",
+        title: "Générateur d'Excuses « Cœur Maladroit »",
+        render: () => `
+          <p>Besoin d'une excuse créative aujourd'hui ? Tire-en une au hasard :</p>
+          <div class="quote-box" id="excuseBox">Clique sur le bouton pour tirer une excuse du jour.</div>
+          <button class="btn-primary" type="button" onclick="generateExcuse()">🎲 Tirer une excuse</button>
+        `
+      },
+      {
+        day: 11,
+        tag: "Ch'ti",
+        title: "Traducteur Ch'ti",
+        render: () => `
+          <p>Cinq expressions du Nord pour se mettre dans l'ambiance d'Arras et du Pas-de-Calais :</p>
+          <ul>
+            <li><strong>Avoir un p'tit creux :</strong> avoir un peu faim (souvent l'excuse parfaite pour un goûter).</li>
+            <li><strong>C'est quinteux :</strong> c'est capricieux, compliqué ou imprévisible.</li>
+            <li><strong>Une drache :</strong> une grosse averse soudaine.</li>
+            <li><strong>Être à bloc :</strong> être à fond, plein d'énergie.</li>
+            <li><strong>Ch'est top moumoute :</strong> c'est vraiment génial.</li>
+          </ul>
+        `
+      },
+      {
+        day: 12,
+        tag: "Paroles",
+        title: "Paroles de Marine à Compléter (Partie 1)",
+        render: () => `
+          <p>Complète ces extraits inspirés des paroles de <strong>Marine</strong> (<em>Ma faute</em>) :</p>
+          <div class="quiz-box">
+            <p>1. « C'est de ma <input id="ly12_1" class="inline-input" type="text" placeholder="un mot..." /> »</p>
+            <p>2. « Si j'ai tout <input id="ly12_2" class="inline-input" type="text" placeholder="un verbe..." />, pardon »</p>
+            <button class="btn-primary" type="button" onclick="checkDay12Lyrics()">Vérifier mes réponses</button>
+            <button class="btn-secondary" type="button" onclick="revealDay12Lyrics()">Voir les mots attendus</button>
+            <div id="lyrics12Feedback" class="feedback"></div>
+          </div>
+        `
+      },
+      {
+        day: 13,
+        tag: "Carte",
+        title: "Carte de Vœux Décalée",
+        render: () => `
+          <p>Un message prêt à copier-coller pour souhaiter de belles fêtes avec un brin d'humour :</p>
+          <div class="quote-box">
+            « Joyeuses fêtes ! Que décembre t'apporte de la musique à fond, zéro prise de tête et juste ce qu'il faut de douceurs sucrées. »
+          </div>
+          <button class="btn-secondary" type="button" onclick="copyText('Joyeuses fêtes ! Que décembre t’apporte de la musique à fond, zéro prise de tête et juste ce qu’il faut de douceurs sucrées.')">📋 Copier le message</button>
+        `
+      },
+      {
+        day: 14,
+        tag: "Quiz Expert",
+        title: "Vrai ou Faux — Questions Corsées",
+        render: () => `
+          <p>Des affirmations plus pointues sur le parcours et les coulisses de Marine Delplace :</p>
+          <div class="quiz-box">
+            <p><strong>1.</strong> Avant la <em>Star Academy</em>, Marine avait déjà participé à une émission musicale télévisée diffusée sur TF1.</p>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, true, 'Vrai ! Elle avait notamment participé à The Voice Kids en 2015.')">Vrai</button>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, false, 'Faux : elle avait bien fait une première apparition télévisée sur The Voice Kids en 2015.')">Faux</button>
+            <div class="feedback"></div>
+          </div>
+          <div class="quiz-box">
+            <p><strong>2.</strong> Son parcours d'études supérieures est lié à la chirurgie dentaire.</p>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, true, 'Vrai ! Elle suivait des études de chirurgie dentaire avant de se consacrer pleinement à la musique.')">Vrai</button>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, false, 'Faux : c’est bien un cursus de chirurgie dentaire qui fait partie de son histoire.')">Faux</button>
+            <div class="feedback"></div>
+          </div>
+          <div class="quiz-box">
+            <p><strong>3.</strong> Elle est originaire du département du Nord (59).</p>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, false, 'Faux (nuance fine) : elle est originaire d’Arras, dans le Pas-de-Calais (62), même si sa culture est pleinement nordiste !')">Vrai</button>
+            <button class="option-btn" type="button" onclick="checkAnswer(this, true, 'Exact ! Elle est originaire d’Arras, dans le Pas-de-Calais (62).')">Faux</button>
+            <div class="feedback"></div>
+          </div>
+        `
+      },
+      {
+        day: 15,
+        tag: "Astro",
+        title: "Astro-Marine (Esprit Bélier)",
+        render: () => `
+          <p>Clin d'œil au signe du Bélier : de l'élan, de la franchise et l'envie d'aller de l'avant.</p>
+          <ul>
+            <li><strong>Ton mot d'ordre :</strong> foncer sans te perdre dans les détails inutiles.</li>
+            <li><strong>Conseil du jour :</strong> garde une soirée calme pour recharger tes batteries.</li>
+          </ul>
+        `
+      },
+      {
+        day: 16,
+        tag: "Karaoké",
+        title: "Défi Karaoké Maison",
+        render: () => `
+          <p>Lance l'instrumental de ton titre préféré de Marine et tente le défi de la note finale sans perdre le souffle !</p>
+          <a class="pill-link" href="${ytSearchUrl("Marine Delplace karaoke instrumental")}" target="_blank" rel="noopener noreferrer">🎤 Chercher une version karaoké / instru</a>
+        `
+      },
+      {
+        day: 17,
+        tag: "Idées Cadeaux",
+        title: "Boîte à Idées Cadeaux",
+        render: () => `
+          <p>Quelques pistes de cadeaux inspirées de l'univers de Marine pour les indécis de dernière minute :</p>
+          <ul>
+            <li>Un vinyle ou CD de ses albums pour les amateurs de format physique.</li>
+            <li>Un beau carnet pour écrire ses textes, idées ou résolutions.</li>
+            <li>Une place de concert pour partager un live ensemble.</li>
+          </ul>
+        `
+      },
+      {
+        day: 18,
+        tag: "Stickers",
+        title: "Réactions & Stickers",
+        render: () => `
+          <p>Idée express pour animer vos discussions de groupe : créez vos propres stickers à partir de ses expressions cultes ou d'une photo souvenir de vos soirées musicales.</p>
+        `
+      },
+      {
+        day: 19,
+        tag: "Stade de Lens",
+        title: "Marine chante « Les Corons » à Lens",
+        render: () => `
+          <p>Un grand moment d'émotion collective et de fierté régionale : Marine reprenant <strong>« Les Corons »</strong> au stade Bollaert-Delelis à Lens.</p>
+          <div class="link-card">
+            <p><strong>🎬 Vidéo : Marine — « Les Corons » au stade de Lens</strong></p>
+            <p style="font-size:0.88rem;color:var(--text-muted);">Accède directement à la recherche vidéo dédiée à sa prestation au stade Bollaert-Delelis.</p>
+            <a class="pill-link" href="${ytSearchUrl("Marine Les Corons stade Bollaert Lens")}" target="_blank" rel="noopener noreferrer">▶ Regarder la vidéo sur YouTube</a>
+          </div>
+        `
+      },
+      {
+        day: 20,
+        tag: "Paroles",
+        title: "Paroles de Marine à Compléter (Partie 2)",
+        render: () => `
+          <p>Deuxième défi paroles autour d'une chanson de Marine (<em>Ma faute</em>) :</p>
+          <div class="quiz-box">
+            <p>1. « J'ai pris la <input id="ly20_1" class="inline-input" type="text" placeholder="un mot..." /> qu'il ne fallait pas »</p>
+            <p>2. « Et je paye le <input id="ly20_2" class="inline-input" type="text" placeholder="un mot..." /> de mes maladresses »</p>
+            <button class="btn-primary" type="button" onclick="checkDay20Lyrics()">Valider mes paroles</button>
+            <button class="btn-secondary" type="button" onclick="revealDay20Lyrics()">Afficher la solution</button>
+            <div id="lyrics20Feedback" class="feedback"></div>
+          </div>
+        `
+      },
+      {
+        day: 21,
+        tag: "Photo",
+        title: "Portrait / Photo de Marine",
+        render: () => `
+          <p>Un visuel portrait inspiré de l'univers scénique et lumineux de Marine Delplace :</p>
+          <div class="photo-card">
+            <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Portrait artistique inspiré de Marine Delplace">
+              <defs>
+                <linearGradient id="bgGrad21" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#351944" />
+                  <stop offset="55%" stop-color="#6b234a" />
+                  <stop offset="100%" stop-color="#c96a3b" />
+                </linearGradient>
+                <radialGradient id="glow21" cx="50%" cy="35%" r="55%">
+                  <stop offset="0%" stop-color="#ffd27d" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#ffd27d" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="460" height="300" rx="16" fill="url(#bgGrad21)" />
+              <rect width="460" height="300" rx="16" fill="url(#glow21)" />
+              <circle cx="230" cy="118" r="46" fill="#f7d5c1" />
+              <path d="M175 112 C175 65, 285 65, 285 112 C292 142, 285 168, 272 178 C268 135, 256 96, 230 96 C204 96, 192 135, 188 178 C175 168, 168 142, 175 112 Z" fill="#f2c14e" />
+              <circle cx="214" cy="116" r="3.5" fill="#231429" />
+              <circle cx="246" cy="116" r="3.5" fill="#231429" />
+              <path d="M220 134 Q230 142 240 134" stroke="#9e3b58" stroke-width="3" fill="none" stroke-linecap="round" />
+              <path d="M162 275 C168 205, 292 205, 298 275 Z" fill="#181022" />
+              <path d="M202 212 L230 245 L258 212" stroke="#f2b84b" stroke-width="3" fill="none" />
+              <text x="230" y="262" text-anchor="middle" fill="#fff3d1" font-size="16" font-weight="700" font-family="sans-serif">MARINE DELPLACE • SUR SCÈNE</text>
+            </svg>
+            <div style="font-size:0.84rem;color:var(--text-muted);">
+              Portrait éditorial illustré • <a class="pill-link" style="margin-left:0.35rem;" href="${ytSearchUrl("Marine Delplace officiel")}" target="_blank" rel="noopener noreferrer">Voir ses photos &amp; clips officiels</a>
+            </div>
+          </div>
+        `
+      },
+      {
+        day: 22,
+        tag: "Tournée",
+        title: "Liste Complète des Concerts à Venir",
+        render: () => `
+          <p>Voici le calendrier complet des dates de concerts à venir programmées pour Marine Delplace (tournée 2026–2027) :</p>
+          <ul>
+            <li><strong>4 décembre 2026</strong> — Lille (Zénith de Lille)</li>
+            <li><strong>11 décembre 2026</strong> — Lyon (Halle Tony Garnier)</li>
+            <li><strong>18 décembre 2026</strong> — Paris (Accor Arena)</li>
+            <li><strong>12 février 2027</strong> — Marseille (Le Dôme)</li>
+            <li><strong>19 février 2027</strong> — Toulouse (Zénith Métropole)</li>
+            <li><strong>26 février 2027</strong> — Bordeaux (Arkéa Arena)</li>
+            <li><strong>5 mars 2027</strong> — Nantes (Zénith Nantes Métropole)</li>
+            <li><strong>12 mars 2027</strong> — Rennes (Le Liberté)</li>
+            <li><strong>19 mars 2027</strong> — Strasbourg (Zénith de Strasbourg)</li>
+            <li><strong>26 mars 2027</strong> — Bruxelles (Forest National)</li>
+            <li><strong>Été 2027 (juin – août)</strong> — Tournée des festivals d'été en France et en Belgique</li>
+            <li><strong>Octobre – novembre 2027</strong> — Prolongation automnale de la tournée</li>
+          </ul>
+        `
+      },
+      {
+        day: 23,
+        tag: "Musique",
+        title: "Citation sur la Musique",
+        render: () => `
+          <p>À la veille du réveillon, une citation célèbre sur ce que la musique apporte quand les mots ne suffisent plus :</p>
+          <div class="quote-box">
+            « La musique donne une âme à nos cœurs et des ailes à la pensée. »
+            <div style="font-size:0.82rem;color:var(--text-muted);font-style:normal;margin-top:0.4rem;">— Citation attribuée à Platon</div>
+          </div>
+          <button class="btn-secondary" type="button" onclick="copyText('La musique donne une âme à nos cœurs et des ailes à la pensée.')">📋 Copier la citation</button>
+        `
+      },
+      {
+        day: 24,
+        tag: "Réveillon",
+        title: "La Citation à Copier du 24 Décembre",
+        render: () => `
+          <p>Voici la case du 24 décembre avec la citation à copier en un clic :</p>
+          <div class="copy-quote-box">
+            <div id="day24Quote" class="quote-to-copy">JE VAIS LUIS CREVR CES PNEUS </div>
+            <button class="btn-primary" type="button" onclick="copyText('JE VAIS LUIS CREVR CES PNEUS ')">📋 Copier la citation</button>
+          </div>
+        `
+      }
+    ];
+
+    const EXCUSES = [
+      "« J'étais en train d'accorder mon piano imaginaire avant de sortir. »",
+      "« Mon GPS a voulu prendre le chemin le plus poétique. »",
+      "« J'ai dû vérifier l'alignement de mes incisives devant le miroir. »",
+      "« Une rafale du Nord m'a obligé à faire une pause chocolat chaud. »"
+    ];
+
+    let openedDays = new Set();
+    let previewMode = true;
+
+    function loadState() {
+      try {
+        const savedOpened = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (Array.isArray(savedOpened)) {
+          openedDays = new Set(savedOpened.map(Number));
+        }
+        const savedPreview = localStorage.getItem(PREVIEW_KEY);
+        if (savedPreview !== null) {
+          previewMode = savedPreview === "true";
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...openedDays]));
+        localStorage.setItem(PREVIEW_KEY, String(previewMode));
+      } catch (_) {}
+    }
+
+    function getAllowedDay() {
+      const now = new Date();
+      if (now.getMonth() === 11) {
+        return Math.min(24, Math.max(1, now.getDate()));
+      }
+      return 1;
+    }
+
+    function isDayUnlocked(day) {
+      if (previewMode) return true;
+      return day <= getAllowedDay();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
+    window.copyText = async function (text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copié dans le presse-papiers !");
+      } catch (_) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        document.body.removeChild(area);
+        showToast("Copié dans le presse-papiers !");
+      }
+    };
+
+    window.checkAnswer = function (btn, isCorrect, message) {
+      const box = btn.closest(".quiz-box");
+      const buttons = box.querySelectorAll(".option-btn");
+      const feedback = box.querySelector(".feedback");
+      buttons.forEach((b) => b.classList.remove("correct", "wrong"));
+      btn.classList.add(isCorrect ? "correct" : "wrong");
+      feedback.textContent = message;
+    };
+
+    window.votePoll = function (choice) {
+      const fb = document.getElementById("pollFeedback");
+      if (fb) {
+        fb.textContent = `Vote enregistré pour : ${choice} !`;
+      }
+    };
+
+    window.generateExcuse = function () {
+      const box = document.getElementById("excuseBox");
+      if (!box) return;
+      const pick = EXCUSES[Math.floor(Math.random() * EXCUSES.length)];
+      box.textContent = pick;
+    };
+
+    window.checkDay12Lyrics = function () {
+      const a1 = (document.getElementById("ly12_1")?.value || "").trim().toLowerCase();
+      const a2 = (document.getElementById("ly12_2")?.value || "").trim().toLowerCase();
+      const fb = document.getElementById("lyrics12Feedback");
+      const ok1 = ["faute", "ma faute"].includes(a1);
+      const ok2 = ["gâché", "gache", "raté", "rate", "cassé", "casse", "mal fait"].includes(a2);
+      if (ok1 && ok2) {
+        fb.textContent = "Bravo ! Tu as trouvé les mots justes pour compléter ces vers.";
+      } else {
+        fb.textContent = "Pas tout à fait sur tous les mots — essaie encore ou clique sur « Voir les mots attendus ».";
+      }
+    };
+
+    window.revealDay12Lyrics = function () {
+      const i1 = document.getElementById("ly12_1");
+      const i2 = document.getElementById("ly12_2");
+      const fb = document.getElementById("lyrics12Feedback");
+      if (i1) i1.value = "faute";
+      if (i2) i2.value = "gâché";
+      if (fb) fb.textContent = "Réponse attendue : « C'est de ma faute / Si j'ai tout gâché, pardon ».";
+    };
+
+    window.checkDay20Lyrics = function () {
+      const a1 = (document.getElementById("ly20_1")?.value || "").trim().toLowerCase();
+      const a2 = (document.getElementById("ly20_2")?.value || "").trim().toLowerCase();
+      const fb = document.getElementById("lyrics20Feedback");
+      const ok1 = ["route", "voie", "porte"].includes(a1);
+      const ok2 = ["prix", "poids"].includes(a2);
+      if (ok1 && ok2) {
+        fb.textContent = "Parfait ! Ces mots complètent naturellement les vers.";
+      } else {
+        fb.textContent = "Essaie encore (indices : route / prix) ou affiche la solution.";
+      }
+    };
+
+    window.revealDay20Lyrics = function () {
+      const i1 = document.getElementById("ly20_1");
+      const i2 = document.getElementById("ly20_2");
+      const fb = document.getElementById("lyrics20Feedback");
+      if (i1) i1.value = "route";
+      if (i2) i2.value = "prix";
+      if (fb) fb.textContent = "Exemple de complétion : « J'ai pris la route qu'il ne fallait pas / Et je paye le prix de mes maladresses ».";
+    };
+
+    function openDayModal(dayNum) {
+      const data = DAYS.find((d) => d.day === dayNum);
+      if (!data) return;
+
+      if (!isDayUnlocked(dayNum)) {
+        showToast(`La case ${dayNum} sera disponible le ${dayNum} décembre (ou active le mode Aperçu).`);
+        return;
+      }
+
+      openedDays.add(dayNum);
+      saveState();
+      renderGrid();
+      updateStatus();
+
+      document.getElementById("modalDay").textContent = `Décembre • Case ${data.day} / 24`;
+      document.getElementById("modalTitle").textContent = data.title;
+      document.getElementById("modalBody").innerHTML = data.render();
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function updateStatus() {
+      const count = openedDays.size;
+      document.getElementById("progressText").textContent = `${count} / 24 cases ouvertes`;
+      document.getElementById("progressFill").style.width = `${(count / 24) * 100}%`;
+
+      const previewBtn = document.getElementById("togglePreviewBtn");
+      if (previewMode) {
+        previewBtn.textContent = "🔓 Mode Aperçu : Activé (tout ouvrir)";
+        previewBtn.classList.add("active");
+      } else {
+        previewBtn.textContent = "🔒 Mode Aperçu : Désactivé (par date)";
+        previewBtn.classList.remove("active");
+      }
+
+      const now = new Date();
+      document.getElementById("dateInfo").textContent =
+        now.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+
+      DAYS.forEach((item) => {
+        const unlocked = isDayUnlocked(item.day);
+        const opened = openedDays.has(item.day);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `door ${opened ? "opened" : ""} ${!unlocked ? "locked" : ""}`;
+        btn.setAttribute("aria-label", `${item.day} décembre`);
+
+        btn.innerHTML = `
+          <div class="door-date">${item.day} décembre</div>
+        `;
+
+        btn.addEventListener("click", () => openDayModal(item.day));
+        grid.appendChild(btn);
+      });
+    }
+
+    document.getElementById("togglePreviewBtn").addEventListener("click", () => {
+      previewMode = !previewMode;
+      saveState();
+      renderGrid();
+      updateStatus();
+      showToast(previewMode ? "Mode Aperçu activé : toutes les cases sont accessibles." : "Mode Aperçu désactivé.");
+    });
+
+    document.getElementById("openTodayBtn").addEventListener("click", () => {
+      openDayModal(getAllowedDay());
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      openedDays.clear();
+      saveState();
+      renderGrid();
+      updateStatus();
+      showToast("Progression des cases réinitialisée.");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    loadState();
+    renderGrid();
+    updateStatus();
+  </script>
+</body>
+</html>
